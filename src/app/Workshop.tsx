@@ -1,14 +1,17 @@
 import { useEffect, useReducer, useState } from 'react';
+import { AppWindow, LayoutGrid } from 'lucide-react';
 import { CluePanel, chapters } from '../features/clues';
 import { SortCase, getSort, sorts } from '../features/inventory';
 import { PlatePanel } from '../features/layout';
 import { PressPanel } from '../features/press';
 import { ProgressTrack, writeArchive } from '../features/progress';
+import { TwinWorkshop } from '../features/twin/ui/TwinWorkshop';
 import type { PlateCommand, PressCommand } from '../shared/commands';
 import { WorkshopHeader } from './WorkshopHeader';
 import { routeAction, startSession } from './session';
 
 export function Workshop() {
+  const [mode, setMode] = useState<'classic' | 'twin'>('classic');
   const [state, dispatch] = useReducer(routeAction, undefined, startSession);
   const [slot, selectSlot] = useState(0);
   const [sort, selectSort] = useState<string | null>(null);
@@ -48,7 +51,19 @@ export function Workshop() {
     dispatch({ type: 'enter', index });
   }
 
+  if (mode === 'twin') {
+    return <TwinWorkshop onExit={() => setMode('classic')} />;
+  }
+
   return <main className="workshop">
+    <nav className="station-tabs" aria-label="工位切换">
+      <button type="button" className="station-tab active" aria-current="page">
+        <LayoutGrid size={15} /> 三关印坊 · 四字谜句
+      </button>
+      <button type="button" className="station-tab" onClick={() => setMode('twin')}>
+        <AppWindow size={15} /> 双窗长句工位 · 异宽两版
+      </button>
+    </nav>
     <WorkshopHeader chapter={chapter} index={state.chapter} finished={finished} />
     <div className="workbench">
       <aside className="column">
